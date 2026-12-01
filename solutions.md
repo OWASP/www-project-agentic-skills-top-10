@@ -100,6 +100,7 @@ Integrates via hooks with CrewAI, OpenAI Agents SDK, Google ADK, and MCP. Typica
 - Fetches are capped in size and time; content beyond the cap is not inspected. Bundled binaries are identified and hashed, but their behavior is not analyzed.
 - Pattern rules do not read intent, so instruction-only attacks are largely missed.
 - It detects change against an approved baseline; protection depends on that baseline being reviewed when first locked.
+- `verify` runs when invoked (from the CLI or in CI); it does not enforce the pin each time an agent loads the skill, so a skill edited between runs is not blocked at load time (the Hot-Reload Abuse scenario in AST07).
 
 ### Framework Integration
 
