@@ -74,7 +74,7 @@ Integrates via hooks with CrewAI, OpenAI Agents SDK, Google ADK, and MCP. Typica
 
 ### AST Risks Addressed
 
-**AST01 — Malicious Skills:** Ed25519 signatures over RFC 8785 JCS-canonicalized `agent.json` documents and DNSSEC DoH (`_creduent.<domain>`) domain binding verify skill author authenticity and detect tampered payloads.
+**AST01 — Malicious Skills:** Ed25519 signatures over RFC 8785 JCS-canonicalized `creduent.json` documents (with legacy `agent.json` fallback) and DNSSEC DoH (`_creduent.<domain>`) domain binding verify skill author authenticity and detect tampered payloads.
 
 **AST02 — Supply Chain Compromise:** Decentralized signature verification combined with the Creduent Attestation Registry (`creduent.idevsec.com`) and fail-closed `ProvenanceGuard` (OWASP AISVS v1.0 C9.2.3) prevents unauthorized registry poisoning and un-bound tool execution.
 
@@ -84,7 +84,7 @@ Integrates via hooks with CrewAI, OpenAI Agents SDK, Google ADK, and MCP. Typica
 
 **AST09 — No Governance:** Explicit key-binding scope metadata (`key_binding_scope: machine | process | human`) and native verification adapters for CrewAI, LangGraph, AutoGen, LangChain, LlamaIndex, Semantic Kernel, Google ADK, and Model Context Protocol (MCP) enable zero-trust verification and central capability audit logs across multi-agent fleets.
 
-**AST10 — Cross-Platform Reuse:** Platform-agnostic `agent.json` identity document specification, bidirectional `did:creduent` / `did:web` W3C DID resolution, and unified CLI tooling normalize security metadata across Python, JavaScript, Node.js, Vercel Edge, and Cloudflare Workers.
+**AST10 — Cross-Platform Reuse:** SchemaStore-registered `creduent.json` identity document specification (with legacy `agent.json` fallback), IANA-registered `creduent://` URI scheme (CRI 1045), bidirectional `did:creduent` / `did:web` W3C DID resolution, and unified CLI tooling normalize security metadata across Python, JavaScript, Node.js, Vercel Edge, and Cloudflare Workers.
 
 ### Risks Not Addressed
 
@@ -96,7 +96,7 @@ Integrates via hooks with CrewAI, OpenAI Agents SDK, Google ADK, and MCP. Typica
 ### Known Limitations
 
 - Requires domain DNS TXT record configuration (`_creduent.<domain>`) for domain ownership binding.
-- Local verification requires fetching the published `agent.json` document from the host endpoint or registry.
+- Local verification requires fetching the published `creduent.json` (or legacy `agent.json`) document from the host endpoint or registry.
 
 ### Framework Integration
 
