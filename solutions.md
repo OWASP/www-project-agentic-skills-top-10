@@ -13,6 +13,7 @@ Submit a PR adding your tool using the template at the bottom of this page. All 
 | ---------------------------------------------------------------------------------- | ------- | ----------------------------------------------- | -------- |
 | [AgentMint](https://github.com/aniketh-maddipati/agentmint-python)| MIT     | AST01, AST02, AST03, AST04, AST07, AST08, AST09 | Python   |
 | [Nobulex](https://github.com/arian-gogani/nobulex)| MIT     | AST03, AST04, AST07, AST09                       | Python, TypeScript |
+| [shipvet](https://github.com/bradley0710/shipvet)| MIT     | AST01, AST02, AST03, AST04, AST07, AST08, AST09, AST10 | JavaScript (Node.js) |
 | [SkilLock](https://github.com/skills-lock/skil-lock)| Apache-2.0 | AST03, AST04, AST07, AST08, AST09, AST10 | Go   |
 | [SkillSpector](https://github.com/NVIDIA/SkillSpector)| Apache-2.0 | AST01, AST02, AST03, AST04, AST08, AST09, AST10 | Python   |
 
@@ -99,6 +100,50 @@ Integrates via hooks with CrewAI, OpenAI Agents SDK, Google ADK, and MCP. Typica
 ### Framework Integration
 
 Wraps any tool-call boundary: pre-execution admission emit + post-execution outcome emit. Integration examples shipped for LangChain, LangGraph, CrewAI, AutoGen, and direct MCP tool wrappers. Typical integration is one decorator or middleware function per agent. Benchmark: ~13,700 receipts/second on a 2024 M-series laptop, single-process (reproducible via `benchmarks/bench.ts` in the repo).
+
+---
+
+## shipvet
+
+**Description:** Deterministic local pre-ship security and release scanner for AI-generated codebases, agent skill files, and MCP configurations. Checks for hidden Unicode prompt-injection characters, hardcoded secrets, slopsquatted/hallucinated dependencies across 7 package ecosystems, insecure MCP configs, and SHA-256 skill/config drift without requiring an LLM at runtime.
+
+**License:** MIT (core CLI, 10 read-only MCP tools, JSON/Markdown reporting, and CI gating; optional commercial Pro features disclosed under Known Limitations)  
+**Repository:** [https://github.com/bradley0710/shipvet](https://github.com/bradley0710/shipvet)  
+**Install:** `npx -y shipvet@1.4.0 scan --no-registry` (or `npm install -g shipvet@1.4.0`)  
+**Dependencies:** 0 runtime dependencies (Node.js >= 18)
+
+### AST Risks Addressed
+
+**AST01 — Malicious Skills:** Scans `SKILL.md`, `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, `.cursorrules`, `.windsurfrules`, `.clinerules`, and `.github/instructions/*.instructions.md` for invisible Unicode BiDi/zero-width/ANSI prompt-injection payloads (`AI-006`) and unpinned remote shell execution patterns (`AI-007`), alongside hardcoded secrets (`SEC-001..008`) and code injection sinks (`AI-001..012`).
+
+**AST02 — Supply Chain Compromise:** Audits declared dependencies across 7 ecosystems (npm, PyPI, Go, Cargo, RubyGems, Packagist, Maven Central) for offline typosquatting (`SUP-001`), optional online registry existence checks for hallucinated packages (`SUP-002`, disableable with `--no-registry`), and SPDX copyleft license risks (`LIC-001..003`).
+
+**AST03 — Over-Privileged Skills:** Audits MCP configuration files (`.mcp.json`, `mcp.json`, `claude_desktop_config.json`) for plaintext secrets in `env` blocks (`MCP-001`), dangerous shell or remote-URL execution runners (`MCP-002`), and overly broad host mounts or plaintext HTTP remote endpoints (`MCP-003`).
+
+**AST04 — Insecure Metadata:** Detects invisible Unicode control characters (`U+200B-200F`, `U+202A-202E`, `U+2066-2069`) embedded inside skill instructions, frontmatter, and agent configuration files (`AI-006`).
+
+**AST07 — Update Drift:** Supports deterministic SHA-256 content pinning (`shipvet pin` / `PIN-001..002`) across `SKILL.md`, `mcp.json`, `CLAUDE.md`, `.cursorrules`, `.windsurfrules`, `.clinerules`, and `copilot-instructions.md` to detect unreviewed post-install modifications.
+
+**AST08 — Poor Scanning:** Provides a zero-dependency local deterministic scanner (49 rules across 10 rule families, no runtime LLM dependency) runnable via CLI, stdio MCP server, GitHub Action, or non-root container image.
+
+**AST09 — No Governance:** Supports CI exit-code gating (`--fail-on low|medium|high|critical`), line-shift-resilient brownfield baselines (`.shipvet-baseline.json`), and structured JSON/Markdown outputs (plus optional SARIF 2.1.0 and CycloneDX 1.5 SBOM reporting).
+
+**AST10 — Cross-Platform Reuse:** Evaluates skill and configuration files across Claude Code, OpenAI Codex CLI, Gemini CLI, Cursor, Windsurf, Cline, and GitHub Copilot from a single runtime-agnostic Node.js CLI/MCP engine.
+
+### Risks Not Addressed
+
+**AST05 — External Instructions:** Partial only — flags unpinned remote `curl | sh` fetches (`AI-007`) and insecure MCP endpoints (`MCP-003`), but does not fetch, resolve, or semantically inspect external URLs referenced inside skill prose at runtime.  
+**AST06 — Weak Isolation:** Out of scope — a pre-install/pre-ship static and configuration scanner does not provide runtime process sandboxing, filesystem confinement, or network egress enforcement.
+
+### Known Limitations
+
+- Static pattern analysis only: operates pre-install/pre-ship without runtime behavioral monitoring or semantic LLM intent classification; novel obfuscation can bypass regex/static heuristics.
+- Online package existence checks (`SUP-002`) require outbound network access to public package registries unless run in strict offline mode (`--no-registry`).
+- Core CLI scanner, 10 read-only MCP tools, JSON/Markdown outputs, and CI exit-code gating are MIT-licensed; extended enterprise features (SARIF 2.1.0, HTML reports, CycloneDX 1.5 SBOM export, baseline creation, `shipvet pin`, and auto-remediation diffs) require a separate commercial Pro license key.
+
+### Framework Integration
+
+CLI (`npx -y shipvet@1.4.0 scan --no-registry`), stdio MCP server (`npx -y shipvet@1.4.0 mcp` exposing 10 read-only tools), GitHub Action (`bradley0710/shipvet@v1`), pre-commit hooks, Homebrew/Scoop, and non-root OCI image (`ghcr.io/bradley0710/shipvet:1.4.0`). Native manifests are included for Claude Code (`.claude-plugin/plugin.json`), OpenAI Codex (`.codex-plugin/plugin.json`), Gemini CLI (`gemini-extension.json`), and Agent Skills (`skills/shipvet-preflight/SKILL.md`).
 
 ---
 
