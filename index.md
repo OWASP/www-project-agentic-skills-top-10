@@ -449,7 +449,7 @@ changelog:
 
 ## Leadership and Governance
 
-### Project Lead
+### Project Lead and Initiator
 
 <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start;margin:0.75rem 0 0.5rem;">
   <a href="https://www.linkedin.com/in/kenhuang8" target="_blank" rel="noopener" style="display:flex;flex-direction:column;align-items:center;text-decoration:none;color:inherit;gap:0.4rem;min-width:100px;">

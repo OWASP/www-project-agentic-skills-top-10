@@ -10,7 +10,7 @@ tags: ai-safety
 
 ## Project Leadership
 
-### Project Lead
+### Project Lead and Initiator
 
 <div class="project-leaders">
     <div class="leader-profile">

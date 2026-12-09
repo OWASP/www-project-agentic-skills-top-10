@@ -1,4 +1,4 @@
-### Leaders
+### Project Lead and Initiator
 
 - [Ken Huang](mailto:ken.huang@owasp.org)
 
