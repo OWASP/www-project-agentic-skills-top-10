@@ -10,7 +10,7 @@ tags: ai-safety
 
 ## Project Leadership
 
-### Current Leaders
+### Project Lead
 
 <div class="project-leaders">
     <div class="leader-profile">
@@ -22,6 +22,11 @@ tags: ai-safety
             <a href="mailto:ken.huang@owasp.org"><img src="/www-project-agentic-skills-top-10/assets/images/badge-email.svg" alt="Email" /></a>
         </div>
     </div>
+</div>
+
+### Co-Leads
+
+<div class="project-leaders">
     <div class="leader-profile">
         <img src="/www-project-agentic-skills-top-10/assets/images/leaders/hammad-atta.jpg" alt="Hammad Atta" class="leader-image" />
         <h3>Hammad Atta</h3>
