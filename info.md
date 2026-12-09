@@ -8,6 +8,3 @@
 ### Code Repository
 * [repo](#)
 
-### Change Log
-* [changes](#)
-
