@@ -458,7 +458,7 @@ changelog:
   </a>
 </div>
 
-### Co-Leads
+### Project Co-Leads
 
 <div style="display:flex;flex-wrap:wrap;gap:1.25rem;align-items:flex-start;margin:0.75rem 0;">
   <a href="https://www.linkedin.com/in/hammad-a-51048729/" target="_blank" rel="noopener" style="display:flex;flex-direction:column;align-items:center;text-decoration:none;color:inherit;gap:0.35rem;min-width:88px;">

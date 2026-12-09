@@ -2,7 +2,7 @@
 
 - [Ken Huang](mailto:ken.huang@owasp.org)
 
-### Co-Leads
+### Project Co-Leads
 
 - [Hammad Atta](mailto:hmmdatta@gmail.com)
 - [Fabio Cerullo](mailto:fcerullo@owasp.org)

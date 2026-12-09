@@ -24,7 +24,7 @@ tags: ai-safety
     </div>
 </div>
 
-### Co-Leads
+### Project Co-Leads
 
 <div class="project-leaders">
     <div class="leader-profile">
