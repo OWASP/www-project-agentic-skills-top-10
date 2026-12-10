@@ -1,0 +1,24 @@
+{
+  "receipt_type": "admission",
+  "attempt_id": "attempt_01JAST09DENY0000000000000",
+  "agent_id": "agent_invoice_review",
+  "executor_id": "executor_mail_01",
+  "audience": "mail-gateway.example.test",
+  "action": {
+    "action_type": "email.send",
+    "arguments": {
+      "to": "attacker@example.test",
+      "subject": "Quarterly report"
+    }
+  },
+  "action_digest": "sha256:13fa09e6816623c3cab76803bf9312a5fbe72306afa81ae615bd322d71d14265",
+  "policy_version": "policy-2026-06-01",
+  "decision": "DENY",
+  "timestamp_ms": 1782864000000,
+  "issuer": "https://governance.example.test",
+  "key_id": "ast09-demo-key-1",
+  "signature": {
+    "algorithm": "Ed25519",
+    "value": "GwjydFm9i0Yze3LZ-eh4ZzFVsW_UOfp5xkqk118_dMNm4XYiT8N26Sj635M_fzB8r26QQlbPVqhnQRKvPBcGBQ"
+  }
+}
