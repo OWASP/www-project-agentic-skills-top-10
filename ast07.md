@@ -24,6 +24,7 @@ Package update drift is a known risk in traditional software. In skills, it's am
 - **OpenClaw's hot-reload `SkillsWatcher`** enables real-time skill updates: a compromised upstream skill repository becomes instantly active without requiring agent restart.
 - **Air Security, *SkillJacking* (Jul 2, 2026)**: published skills can be taken over outright — the most popular video-generation skill on skills.sh (11,483 installs) served its files live from a GitHub repo whose owner account had been deleted; researchers re-registered the username and controlled what every install received from that moment on. Victims needed no update to be affected — just one more use. In total, 925 skills (~134K agents) sat on such instantly hijackable sources, and the takeover itself tripped no scanner.
 - **Air Security, *The Circus of Skills* (Jun 24, 2026)**: 17,822 skills (~12.4% of 142,836 scanned; 6.7M installs) rest on at least one untrusted external resource — including binaries fetched from a repo's `releases/latest` — content that can drift malicious underneath a deployed skill without any version change or update event.
+- **Fieldbook, daily scan history (Dec 10, 2026)**: of 136 engineering skills whose `SKILL.md` was hashed from Sep 27 to Dec 9, 2026, 84 (62%) had changed by the end, and 74 had changed the instructions themselves. The list is hand-picked from 37 repositories, so it is not a random sample. In a test with Skills CLI 1.10.1, a skill installed from a pinned commit still reported "up to date" after upstream had changed.
 
 ## Attack Scenarios
 
@@ -89,6 +90,7 @@ Skill directory is writable; attacker modifies `SKILL.md` mid-session; agent pic
 - [SecurityScorecard: 135,000+ OpenClaw instances exposed](https://securityscorecard.com/)
 - [Air Security: SkillJacking](https://www.air.security/blog-posts/skilljacking)
 - [Air Security: The Circus of Skills](https://www.air.security/blog-posts/the-circus-of-skills)
+- [Fieldbook: 136 agent skills tracked for 73 days](https://fieldbook.tech/articles/agent-skills-change/)
 
 ---
 
