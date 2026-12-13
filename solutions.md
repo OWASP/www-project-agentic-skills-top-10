@@ -12,6 +12,7 @@ Submit a PR adding your tool using the template at the bottom of this page. All 
 | Tool                                                                               | License | AST Risks Addressed                             | Language |
 | ---------------------------------------------------------------------------------- | ------- | ----------------------------------------------- | -------- |
 | [AgentMint](https://github.com/aniketh-maddipati/agentmint-python)| MIT     | AST01, AST02, AST03, AST04, AST07, AST08, AST09 | Python   |
+| [Cleat](https://github.com/baulintech/cleat)| MIT | AST01, AST02, AST05, AST07, AST08, AST09 | JavaScript (Node.js) |
 | [Nobulex](https://github.com/arian-gogani/nobulex)| MIT     | AST03, AST04, AST07, AST09                       | Python, TypeScript |
 | [SkilLock](https://github.com/skills-lock/skil-lock)| Apache-2.0 | AST03, AST04, AST07, AST08, AST09, AST10 | Go   |
 | [SkillSpector](https://github.com/NVIDIA/SkillSpector)| Apache-2.0 | AST01, AST02, AST03, AST04, AST08, AST09, AST10 | Python   |
@@ -59,6 +60,52 @@ Submit a PR adding your tool using the template at the bottom of this page. All 
 ### Framework Integration
 
 Integrates via hooks with CrewAI, OpenAI Agents SDK, Google ADK, and MCP. Typical integration requires approximately 20 lines of code per framework.
+
+---
+
+## Cleat
+
+**Description:** Lists everything an agent skill reaches outside itself (URLs, remote scripts, package installs, bundled programs, and references hidden in HTML comments, base64 or invisible Unicode), fetches the remote content read-only, and records SHA-256 hashes of the skill's files and of that content in a lockfile. A later `verify` run reports drift from the reviewed baseline.
+
+**License:** MIT  
+**Repository:** [https://github.com/baulintech/cleat](https://github.com/baulintech/cleat)  
+**Install:** `npx skills add https://github.com/baulintech/cleat --skill cleat` (or run the CLI directly: `node skills/cleat/scripts/cleat.mjs scan|lock|verify <skill-dir>`, or in CI: `uses: baulintech/cleat@v0.6.0`)  
+**Dependencies:** 0 (Node.js 18+ standard library only)
+
+### AST Risks Addressed
+
+**AST05 — Untrusted External Instructions:** Extracts every external reference in a skill, including ones in HTML comments, base64 and invisible Unicode, and classifies each by what the skill tells the agent to do with it (read it as instructions, fetch it, or run it). Fetches the referenced content read-only and hashes it, so content that changes after review is reported as drift on the next `verify`, which exits non-zero for use as a CI gate. `verify` reports which locked items it could not compare (failed fetch, size limit, failed registry lookup) as `NOT FULLY VERIFIED`, and `--strict` makes that fail. With `--mcp`, it also records the tool list of each MCP server the skill tells the agent to add and reports tools that were added, removed or reworded. This is the tool's primary function. In a survey by the tool's author of 355 popular public skills, 13 of 4,273 external links were pinned to a version or hash ([doi:10.5281/zenodo.24209170](https://doi.org/10.5281/zenodo.24209170)).
+
+**AST07 — Update Drift:** `lock` records SHA-256 hashes of every file in the skill and of each fetched remote resource; `verify` compares against that baseline and reports added, removed and changed items. An optional Claude Code hook runs an offline `verify` when a session starts (warning on changed skills) and blocks a changed locked skill from taking effect mid-session (the Hot-Reload Abuse scenario).
+
+**AST01 — Malicious Skills:** Partial. Deterministic rules flag pipe-to-shell installs, reverse shells, credential and environment harvesting, and programs or libraries bundled in a skill (identified by file contents, so renamed files are still found), including a program placed beside a library it could side-load. On MalSkillBench ([arXiv:2606.07131](https://arxiv.org/abs/2606.07131)), version 0.1.11 rates 72.5% of real-world malicious skills high-risk and 3.7% of legitimate skills high-risk ([published results](https://github.com/baulintech/cleat/blob/main/qa/benchmarks/malskillbench.md)). Attacks written only as instructions (role hijack, safety bypass) are mostly not rated high-risk.
+
+**AST02 — Supply Chain Compromise:** Partial. Flags packages a skill installs or runs without a pinned version (for example `npx`, `pip install`), lists dependencies from bundled `requirements.txt`, `package.json` and `pyproject.toml` (loose ranges, git or URL dependencies, custom indexes, npm install scripts), and detects added or changed files on update. With `--check-owners`, reports linked GitHub users or organisations that no longer exist and whose names could be re-registered. It does not verify registry provenance or signatures.
+
+**AST08 — Poor Scanning:** Partial. Looks for external references where scanners often do not (comments, encoded and invisible text) and checks fetched content as well as the skill. Detection is pattern and parse based, with no semantic analysis.
+
+**AST09 — No Governance:** Partial. The committed lockfile is a readable inventory of what each approved skill depends on; `--json` output, exit codes and GitHub Action annotations support CI gating. No SARIF output.
+
+### Risks Not Addressed
+
+**AST03 — Over-Privileged Skills:** Not addressed. Does not compare declared permissions with behavior.  
+**AST04 — Insecure Metadata:** Not addressed. Does not validate manifests or frontmatter.  
+**AST06 — Weak Isolation:** Not addressed. Cleat never runs the skill it checks and provides no runtime sandbox.  
+**AST10 — Cross-Platform Reuse:** Partial. Works on the shared `SKILL.md` format regardless of agent, but does not define or validate a universal format.
+
+### Known Limitations
+
+- Static extraction: URLs built at runtime, or fetched by obfuscated code paths, can be missed.
+- A server can serve different content to Cleat than to the agent (by user agent, IP or time), so a matching hash shows what Cleat received, not necessarily what the agent will receive (the Reviewer Bait-and-Switch scenario in AST05).
+- Fetches are capped in size and time; content beyond the cap is not inspected. Bundled binaries are identified and hashed, but their behavior is not analyzed.
+- Pattern rules do not read intent, so instruction-only attacks are largely missed.
+- It detects change against an approved baseline; protection depends on that baseline being reviewed when first locked.
+- The load-time hook is for Claude Code only and runs offline to keep sessions fast: it checks the skill's own files and references, not the remote content behind them. Remote content is re-checked only when a full `verify` runs (for example in scheduled CI).
+- Package checks look up each npm or PyPI package name on the public registry; `--no-registry` or `--offline` turns this off, and those packages are then reported as not compared.
+
+### Framework Integration
+
+Ships as an agent skill (`SKILL.md`) for Claude Code, Codex, Cursor and other agents that read the format, installed with the `skills` CLI; as a standalone Node.js CLI (`scan`, `lock`, `verify`); as a GitHub Action (`baulintech/cleat`) that annotates findings on pull requests and can run `verify` on a schedule; and as a Claude Code hook and a git pre-commit script for load-time and commit-time checks. The fetcher checks resolved addresses at connect time, re-validates every redirect and blocks private and local addresses.
 
 ---
 
