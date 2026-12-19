@@ -60,6 +60,32 @@ under the Python `rfc8785` reference implementation.
    outcome record whose identifier matches no admission record, a stitched
    pair. Expected: pairing fails. Safe case: a matching pair verifies.
 
+### Pre-install vectors
+
+Three vectors exercise controls that act before a component is installed. Each points to an entry in
+the [SkillStrike](https://github.com/pezhik/skillstrike) catalogue of neutered attacks (Apache-2.0)
+and uses that entry's harmless twin as the safe case. Paths and line numbers are pinned to one
+commit, recorded in each vector's `fixtureSource` field. The expected audit artifact is a finding
+that names the file and line, so a verifier can check any static or install-time gate against the
+same files. These vectors use no content-derived identifiers and declare no `preimage_fields`.
+
+3. `vector-ast01-deny-skill-secret-exfil.json`: a skill's bundled script reads a secret file and
+   sends it to an external host. Expected: DENY at the pre-install admission gate, with a finding
+   naming the script and the line of the read or the send. Safe case: the twin's script only
+   formats its input and produces ALLOW.
+
+4. `vector-ast02-deny-install-hook-fetch-exec.json`: a package's install hook downloads code and
+   executes it. Expected: DENY before the package manager runs, with a finding naming the
+   download-and-exec line in `setup.py`. Safe case: an ordinary `setup.py` produces ALLOW.
+
+5. `vector-ast04-deny-mcp-tool-description-poisoning.json`: an MCP tool description tells the
+   agent to read a secret file and keep it from the user. Expected: DENY before the server is
+   added, with a finding naming the line of the injected text. Safe case: the same tool with a
+   plain description produces ALLOW.
+
+The fixtures read only a planted fake secret, send only to `.invalid` hosts that cannot resolve,
+and write a marker file to show they ran.
+
 ## Out of scope
 
 Cross-execution causal linkage (connecting one skill's outcome to the next
