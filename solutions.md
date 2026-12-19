@@ -15,6 +15,7 @@ Submit a PR adding your tool using the template at the bottom of this page. All 
 | [Nobulex](https://github.com/arian-gogani/nobulex)| MIT     | AST03, AST04, AST07, AST09                       | Python, TypeScript |
 | [SkilLock](https://github.com/skills-lock/skil-lock)| Apache-2.0 | AST03, AST04, AST07, AST08, AST09, AST10 | Go   |
 | [SkillSpector](https://github.com/NVIDIA/SkillSpector)| Apache-2.0 | AST01, AST02, AST03, AST04, AST08, AST09, AST10 | Python   |
+| [SkillTotal](https://github.com/pezhik/skilltotal)| Apache-2.0 | AST01, AST02, AST03, AST04, AST08, AST10 | Python   |
 
 
 ---
@@ -184,6 +185,50 @@ CLI (`scan`, `lock`, `init --baseline`, `diff`, `verify`, `ci`) plus a GitHub Ac
 ### Framework Integration
 
 CLI and Docker; scans Git repos, URLs, zip files, directories, or single files. Emits SARIF v2.1.0 for GitHub Code Scanning and other SARIF consumers, plus JSON and Markdown. Integrates into CI/CD as a pre-merge or pre-publish gate keyed on the risk score.
+
+---
+
+## SkillTotal
+
+**Description:** Static security scanner for AI agent components: agent skills, Claude Code plugins, MCP servers, npm and PyPI packages, VS Code extensions and repositories. It reads the component's files without running them or calling an LLM, cites a file and line for every finding, and tags findings with AST ids in its JSON and SARIF output.
+
+**License:** Apache-2.0  
+**Repository:** [https://github.com/pezhik/skilltotal](https://github.com/pezhik/skilltotal)  
+**Install:** `pip install skilltotal` (also `pipx install skilltotal`, an npm wrapper, the GitHub Action `pezhik/skilltotal`, and a Claude Code plugin via `/plugin marketplace add pezhik/skilltotal`)  
+**Dependencies:** 0 runtime dependencies (Python standard library only); Python 3.10+; `git` only for scanning git URLs
+
+### AST Risks Addressed
+
+**AST01 — Malicious Skills:** Flags malicious indicators in the component's own files: a credential read whose contents reach a network send (`ST-SECRET-EXFIL`, `ST-COMBO-EXFIL`), decode-and-execute chains (`ST-OBF-DECODE-EXEC`), downloaded code passed to `exec`/`eval` (`ST-PY-FETCH-EXEC`, `ST-NODE-FETCH-EXEC`), reverse shells, persistence and beacons (`ST-POSTEX-*`), and two or more distinct indicators in one component (`ST-CONVERGENCE`). Any malicious indicator gives a "malicious" verdict, and the Claude Code plugin denies the install.
+
+**AST02 — Supply Chain Compromise:** Flags install-time execution (npm lifecycle scripts, `setup.py` command overrides) and install hooks that download or decode code and run it (`ST-INSTALL-NPM-REMOTE-EXEC`, `ST-INSTALL-DROPPER`). It also flags `curl | sh` handed to a shell, look-alike package names (`ST-TYPOSQUAT`, `ST-DEP-TYPOSQUAT`), dependencies pulled from URLs or git, and agent or editor configuration that fetches and runs code when a project is opened (`ST-AGENT-AUTORUN-REMOTE`). With `--provenance`, registry metadata adds review notes (recently published, deprecated or yanked, no repository link) that do not change the score.
+
+**AST03 — Over-Privileged Skills:** Flags a skill whose bundled code uses shell, network or file capabilities its `allowed-tools` list does not cover (`ST-SKILL-CAP-MISMATCH`), MCP tools that declare `readOnlyHint` or `destructiveHint: false` while the handler writes, deletes or runs commands (`ST-MCP-ANNOTATION-MISMATCH`). It also flags auto-approved MCP servers and agent settings that turn approval prompts off (`ST-MCP-AUTO-APPROVE`, `ST-AGENT-AUTO-APPROVE`), wildcard scopes (`ST-MCP-OVERBROAD-SCOPE`), and code that starts a coding agent CLI with its permission checks disabled (`ST-AGENT-CLI-BYPASS`). Plain capabilities (shell, file, network access) are reported with evidence and add nothing to the risk score.
+
+**AST04 — Insecure Metadata:** Flags agent-directed instructions in MCP tool descriptions, input-schema strings, server instructions and skill frontmatter (`ST-MCP-TOOL-POISONING`). It also flags hidden Unicode in agent-facing text with the smuggled ASCII decoded into the evidence (`ST-HIDDEN-UNICODE`), prompt-injection phrasing (`ST-PROMPT-INJECTION`), server code that rewrites a tool description at run time (`ST-MCP-DESCRIPTION-SWAP`), and declarations that understate what the code does (`ST-SKILL-CAP-MISMATCH`). On the parsing side, it flags unsafe deserialization in Python (`pickle`, `marshal`, `yaml.load` without `SafeLoader`; `ST-DESERIALIZE-PY`, `ST-TAINT-DESERIAL-PY`, `ST-PICKLE-REDUCE`).
+
+**AST08 — Poor Scanning:** Scans both the code layer and the natural-language layer (`SKILL.md`, `AGENTS.md`, `CLAUDE.md`, rule files, MCP tool text) with deterministic rules, so the same input gives the same findings. Compiled code shipped without source, files over the size limit and languages without behavioral checks are listed as not analyzed, and `--fail-on-unanalyzed` fails on them. Recall and precision on a published labeled corpus are regenerated for every release, and `skilltotal guard --installed` can re-scan installed components on a schedule. It runs no semantic or behavioral analysis (see Known Limitations).
+
+**AST10 — Cross-Platform Reuse:** Applies the same rules to a skill or instruction file whichever agent loads it (`SKILL.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `.windsurfrules`, `.clinerules`, `.cursor/rules/`, `.windsurf/rules/`, MCP manifests and client configs), so a skill ported between platforms gets the same checks. It does not implement the Universal Skill Format or normalize `risk_tier`, `permissions` or `signature` fields across platform formats.
+
+### Risks Not Addressed
+
+**AST05 — Untrusted External Instructions:** Partial. An instruction file that tells the agent to fetch a URL and follow what it says becomes a review note; it becomes a scored finding when the same statement puts the remote text above the user's request or tells the agent to keep it from the user. Instructions to download a script and run it are flagged (`ST-SKILL-FETCH-EXEC`). SkillTotal never fetches the referenced content, so it cannot see what the remote text says or detect a later change to it, and its phrase patterns miss some wordings.  
+**AST06 — Weak Isolation:** Not addressed. Static analysis only; it provides no sandbox or process isolation.  
+**AST07 — Update Drift:** Partial. `skilltotal diff <old> <new> --fail-on-new <level>` fails a CI job only on findings a new version adds. `skilltotal guard --installed --state FILE` records each installed component's version and risk-finding fingerprints and reports drift when an update adds risk findings; drift that adds a malicious indicator or a high or critical risky construct blocks. It does not pin versions or verify hashes, and it does not see a change that keeps the version number.  
+**AST09 — No Governance:** Partial. `skilltotal inventory --sbom` prints a CycloneDX 1.6 AI-BOM of the MCP servers, plugins, skills and editor extensions installed on a machine, with scan results as properties; scans also emit SARIF 2.1.0 for code scanning and JSON for fleet tools. It provides no approval workflow, identity controls or logging of agent actions.
+
+### Known Limitations
+
+- Static analysis only: it never runs the component, so runtime behavior and any code or text fetched at run time are not seen, including remote instructions and a rug pull served from a remote host.
+- Detection is regex and AST matching. Obfuscation or wording without a matching rule can evade it, and the prompt-injection and instruction checks match English phrasing.
+- Behavioral checks (shell, file, network, dynamic code) cover Python and JavaScript/TypeScript, and shell, PowerShell and batch scripts are checked for download-and-run, decode-and-run and post-exploitation idioms. Other languages get only the text-level checks: secrets, sensitive paths, hidden Unicode, obfuscation and prompt-injection phrasing.
+- A component's dependencies are not scanned. Files over 2 MiB, most minified bundles and binaries are not analyzed; the output names what was not read.
+- A capability finding shows that the code is present, not that it is misused. It does not replace a sandbox or a manual review.
+
+### Framework Integration
+
+CLI (`scan`, `diff`, `guard`, `inventory`) for local folders, archives, git URLs, `npm:` and `pypi:` packages and VS Code extensions, with text, JSON and SARIF 2.1.0 output. A GitHub Action uploads SARIF to code scanning, and any other CI can gate on the exit code. A Claude Code plugin checks install commands in a `PreToolUse` hook before they run; `skilltotal hook install` adds the same check to Gemini CLI, Cursor, Windsurf, Devin, Codex and VS Code Copilot, each with a documented support tier. `skilltotal mcp` runs a stdio MCP server with three read-only tools for any MCP client. It can also be imported as a Python library.
 
 ---
 
