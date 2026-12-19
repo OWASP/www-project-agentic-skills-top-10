@@ -104,35 +104,35 @@ const questions = [
   },
   {
     id: 'ast05',
-    title: 'AST05 - Insufficient Input Validation',
-    description: 'How does your skill handle user inputs?',
+    title: 'AST05 - Untrusted External Instructions',
+    description: 'How does your skill handle instructions from external sources (URLs, remote files, or fetched content)?',
     options: [
-      { text: 'All inputs are validated and sanitized', value: 0 },
-      { text: 'Most inputs validated, some edge cases covered', value: 1 },
-      { text: 'Basic validation but some inputs could be exploited', value: 2 },
-      { text: 'No input validation or weak validation', value: 4 }
+      { text: 'No external content is fetched; all instructions are pinned inside the skill package', value: 0 },
+      { text: 'External references are content-hash pinned and verified on every load', value: 1 },
+      { text: 'External content is fetched from allowlisted domains without content pinning', value: 2 },
+      { text: 'The skill fetches instructions from arbitrary or mutable external sources', value: 4 }
     ]
   },
   {
     id: 'ast06',
-    title: 'AST06 - Improper Error Handling',
-    description: 'How does your skill handle errors and exceptions?',
+    title: 'AST06 - Weak Isolation',
+    description: 'How is your skill isolated from the host agent and its environment?',
     options: [
-      { text: 'Comprehensive error handling with secure failure modes', value: 0 },
-      { text: 'Good error handling but some information leakage possible', value: 1 },
-      { text: 'Basic error handling with potential information disclosure', value: 2 },
-      { text: 'Poor error handling that could expose sensitive information', value: 4 }
+      { text: 'Runs in its own container or sandbox with restricted filesystem and network access', value: 0 },
+      { text: 'Sandboxed with only explicitly granted host access', value: 1 },
+      { text: 'Runs on the host with limited permissions', value: 2 },
+      { text: 'Runs in the host agent session with full filesystem, shell, and network access', value: 4 }
     ]
   },
   {
     id: 'ast07',
-    title: 'AST07 - Insecure Storage',
-    description: 'How does your skill store sensitive data?',
+    title: 'AST07 - Update Drift',
+    description: 'How are updates to your skill managed and verified?',
     options: [
-      { text: 'No sensitive data stored or encrypted at rest', value: 0 },
-      { text: 'Sensitive data encrypted and access controlled', value: 1 },
-      { text: 'Some sensitive data stored but not properly secured', value: 2 },
-      { text: 'Sensitive data stored in plain text or weakly protected', value: 4 }
+      { text: 'Updates are pinned to immutable content hashes and verified with signatures', value: 0 },
+      { text: 'Updates are reviewed and applied with version pinning', value: 1 },
+      { text: 'Updates are applied automatically without signature verification', value: 2 },
+      { text: 'No version pinning or update verification, or the skill hot-reloads from mutable sources', value: 4 }
     ]
   },
   {
@@ -148,24 +148,24 @@ const questions = [
   },
   {
     id: 'ast09',
-    title: 'AST09 - Lack of Monitoring',
-    description: 'How do you monitor your skill\'s behavior?',
+    title: 'AST09 - No Governance',
+    description: 'How is your skill governed (inventory, approval, audit, and revocation)?',
     options: [
-      { text: 'Comprehensive logging and monitoring in place', value: 0 },
-      { text: 'Some monitoring but not complete coverage', value: 1 },
-      { text: 'Basic monitoring or none at all', value: 2 },
-      { text: 'No monitoring of skill behavior', value: 4 }
+      { text: 'Registered in an inventory with an approval workflow, audit logs, and a revocation process', value: 0 },
+      { text: 'Inventoried and reviewed, with partial audit logging', value: 1 },
+      { text: 'Installed locally with some visibility but no formal approval or audit process', value: 2 },
+      { text: 'Installed without an inventory, approval, audit trail, or revocation process', value: 4 }
     ]
   },
   {
     id: 'ast10',
-    title: 'AST10 - MAESTRO Misalignment',
-    description: 'Does your skill align with security frameworks?',
+    title: 'AST10 - Cross-Platform Reuse',
+    description: 'How does your skill preserve security metadata when reused across platforms?',
     options: [
-      { text: 'Follows security frameworks and best practices', value: 0 },
-      { text: 'Some alignment but gaps exist', value: 1 },
-      { text: 'Limited security consideration in design', value: 2 },
-      { text: 'No consideration of security frameworks', value: 4 }
+      { text: 'Uses a universal skill format and re-validates security metadata on every port', value: 0 },
+      { text: 'Platform-specific format with security metadata checked when porting', value: 1 },
+      { text: 'Ported across platforms with some security metadata lost or weakened', value: 2 },
+      { text: 'Ported across platforms with permission, risk tier, or signature controls dropped or unverified', value: 4 }
     ]
   }
 ];

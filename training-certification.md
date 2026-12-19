@@ -58,12 +58,12 @@ This program provides structured learning paths for understanding and securing A
 | AST02 | Supply Chain | Compromised dependencies |
 | AST03 | Over-Privileged | Unnecessary filesystem access |
 | AST04 | Insecure Metadata | Brand impersonation |
-| AST05 | Insufficient Input Validation | Command injection |
-| AST06 | Improper Error Handling | Info disclosure |
-| AST07 | Insecure Storage | Plaintext credentials |
+| AST05 | Untrusted External Instructions | Malicious fetched instructions |
+| AST06 | Weak Isolation | Host escape or network pivot |
+| AST07 | Update Drift | Unverified auto-updates |
 | AST08 | Poor Scanning | Malware not detected |
-| AST09 | Lack of Monitoring | Attacks go unnoticed |
-| AST10 | MAESTRO Misalignment | Security architecture gaps |
+| AST09 | No Governance | Untracked shadow skills |
+| AST10 | Cross-Platform Reuse | Security metadata lost in porting |
 
 **Assessment**:
 - Match risks to scenarios (5 questions)
