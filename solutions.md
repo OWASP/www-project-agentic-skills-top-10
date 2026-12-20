@@ -93,7 +93,7 @@ Integrates via hooks with CrewAI, OpenAI Agents SDK, Google ADK, and MCP. Typica
 
 - Checks are made on the command text. Deliberate obfuscation, such as base64-decoded commands or `python -c "exec(...)"`, is not defended against. The repository's threat model lists what is out of scope.
 - It only sees tools the agent routes through the hook. An agent with no pre-execution hook, or a tool the hook does not match, is not checked.
-- Agents differ in what a hook can do. Codex CLI, Cursor, Gemini CLI, Copilot and Cline have no working "ask", so Kneepad denies where it would otherwise ask. Cline hooks are supported on macOS and Linux only.
+- Agents differ in what a hook can do. For Codex CLI, Cursor, Gemini CLI, Copilot and Cline, Kneepad answers deny where it would otherwise ask, because those agents either do not support ask or do not reliably enforce it. Cline hooks are supported on macOS and Linux only.
 - `kneepad coverage` reads Claude Code, Codex CLI and Cursor transcripts. Claude Code calls are matched by id. Codex and Cursor are matched partly or wholly by counting, which can miss a gap. The hook's call ledger is unsigned.
 
 ### Framework Integration
