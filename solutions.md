@@ -12,6 +12,7 @@ Submit a PR adding your tool using the template at the bottom of this page. All 
 | Tool                                                                               | License | AST Risks Addressed                             | Language |
 | ---------------------------------------------------------------------------------- | ------- | ----------------------------------------------- | -------- |
 | [AgentMint](https://github.com/aniketh-maddipati/agentmint-python)| MIT     | AST01, AST02, AST03, AST04, AST07, AST08, AST09 | Python   |
+| [Kneepad](https://github.com/workupsandy/kneepad)| MIT     | AST03, AST09                                    | Python   |
 | [Nobulex](https://github.com/arian-gogani/nobulex)| MIT     | AST03, AST04, AST07, AST09                       | Python, TypeScript |
 | [SkilLock](https://github.com/skills-lock/skil-lock)| Apache-2.0 | AST03, AST04, AST07, AST08, AST09, AST10 | Go   |
 | [SkillSpector](https://github.com/NVIDIA/SkillSpector)| Apache-2.0 | AST01, AST02, AST03, AST04, AST08, AST09, AST10 | Python   |
@@ -59,6 +60,45 @@ Submit a PR adding your tool using the template at the bottom of this page. All 
 ### Framework Integration
 
 Integrates via hooks with CrewAI, OpenAI Agents SDK, Google ADK, and MCP. Typical integration requires approximately 20 lines of code per framework.
+
+---
+
+## Kneepad
+
+**Description:** A pre-execution hook for AI coding agents. It checks each shell command, file write and MCP tool call against a rule set for destructive actions, secret exfiltration and protected paths before it runs, and blocks or asks. It keeps a signed audit log and takes undo snapshots before risky actions.
+
+**License:** MIT  
+**Repository:** [https://github.com/workupsandy/kneepad](https://github.com/workupsandy/kneepad)  
+**Install:** `pip install kneepad`, then `kneepad init --claude-code` or `kneepad init --target <agent>`  
+**Dependencies:** None. Python standard library only (Python 3.11 or later).
+
+### AST Risks Addressed
+
+**AST03 — Over-Privileged Skills:** Applies one policy to every tool call an agent makes, whatever skill or instruction triggered it. 253 rules cover recursive deletes, force-pushes to protected branches, destructive infrastructure and database commands, secret exfiltration and writes to protected paths. A repository's own config can tighten the policy but cannot loosen it.
+
+**AST09 — No Governance:** Every blocked or confirmation-required decision is written to a hash-chained, HMAC-signed audit log, and `kneepad doctor` verifies the chain. `kneepad coverage --fail-on-gap` compares agent transcripts with the hook's own records to find tool calls that bypassed the hook, and can run as a CI check.
+
+### Risks Not Addressed
+
+**AST01 — Malicious Skills:** Partial. It can block a destructive or exfiltrating command that a malicious skill causes an agent to run. It does not scan, classify or vet skills, and cannot tell a malicious skill from a benign one.  
+**AST02 — Supply Chain Compromise:** Not addressed. It does not verify the provenance of skills or their dependencies.  
+**AST04 — Insecure Metadata:** Not addressed. It does not read skill manifests or frontmatter.  
+**AST05 — Untrusted External Instructions:** Not addressed. It does not inspect instructions or content an agent fetches at runtime.  
+**AST06 — Weak Isolation:** Partial. It adds a policy check in front of the shell. It is not a sandbox or container, and a compromised user account can bypass it.  
+**AST07 — Update Drift:** Not addressed. It does not pin or re-verify skill versions.  
+**AST08 — Poor Scanning:** Not addressed. It is not a scanner.  
+**AST10 — Cross-Platform Reuse:** Not addressed. It does not define or validate a skill format. It does apply one policy across several agents.
+
+### Known Limitations
+
+- Checks are made on the command text. Deliberate obfuscation, such as base64-decoded commands or `python -c "exec(...)"`, is not defended against. The repository's threat model lists what is out of scope.
+- It only sees tools the agent routes through the hook. An agent with no pre-execution hook, or a tool the hook does not match, is not checked.
+- Agents differ in what a hook can do. For Codex CLI, Cursor, Gemini CLI, Copilot and Cline, Kneepad answers deny where it would otherwise ask, because those agents either do not support ask or do not reliably enforce it. Cline hooks are supported on macOS and Linux only.
+- `kneepad coverage` reads Claude Code, Codex CLI and Cursor transcripts. Claude Code calls are matched by id. Codex and Cursor are matched partly or wholly by counting, which can miss a gap. The hook's call ledger is unsigned.
+
+### Framework Integration
+
+Installs as a hook for Claude Code, Codex CLI, GitHub Copilot CLI, Cursor, Gemini CLI and Cline. Any other agent with a command hook can use `kneepad hook generic`, and any agent that runs `$SHELL -c` can use the `kneepad-shell` wrapper. A Python API (`guard`, `check_command`) is available for custom agent loops. It is unit-tested but not tested against each agent framework. CI runs on Linux, macOS and Windows with Python 3.11 to 3.15.
 
 ---
 
@@ -221,4 +261,3 @@ CLI and Docker; scans Git repos, URLs, zip files, directories, or single files. 
 [Which agent frameworks it works with and how.]
 
 ```
-
