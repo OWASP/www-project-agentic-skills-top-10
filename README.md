@@ -506,7 +506,7 @@ AST10 fills the gap between protocol-layer and model-layer security — a gap th
 | **Agentic AI Top 10** | AST10 specializes the "tools layer" risk beneath agent-level reasoning risks |
 | **MCP Top 10** | MCP secures the protocol; AST10 secures what skills do *with* that protocol |
 | **ASVS v5** | AST10 produces skill-specific verification requirements mappable to ASVS chapters |
-| **SAMM v3** | AST10 contributes agentic skill maturity practices to the SAMM governance stream |
+| **SAMM v2** | AST10 contributes agentic skill maturity practices to the SAMM governance stream |
 | **NIST AI RMF** | AST10 maps to the GOVERN, MAP, MEASURE, and MANAGE functions |
 | **ISO 42001** | AST10 provides AI management system controls for the skill execution layer |
 

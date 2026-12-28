@@ -79,7 +79,7 @@
 | **Agentic Top 10** | AST10 specializes "tools layer" beneath agents |
 | **MCP Top 10** | MCP \= protocol security; AST10 \= skill content security |
 | **ASVS v5** | Skill-specific verification requirements |
-| **SAMM v3** | Agentic skill maturity practices |
+| **SAMM v2** | Agentic skill maturity practices |
 
 **Layered Defense**: MCP Top 10 (protocol) → **AST10** (skills) → LLM/Agentic Top 10 (models)
 
