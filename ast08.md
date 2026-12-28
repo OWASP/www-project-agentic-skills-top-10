@@ -94,7 +94,7 @@ The scanner is a known, static target. Pad the payload to force context truncati
 - [Snyk: Why Your Skill Scanner Is Just False Security](https://snyk.io/blog/skill-scanner-false-security/)
 - [Snyk: toxicskills-goof](https://github.com/snyk-labs/toxicskills-goof)
 - [NVIDIA SkillSpector — open-source security scanner for AI agent skills](https://github.com/NVIDIA/SkillSpector)
-- [OWASP Top 10 - A6 Security Misconfiguration](https://owasp.org/www-project-top-ten/)
+- [OWASP Top 10:2025 - A02 Security Misconfiguration](https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/)
 - [Trail of Bits — The Sorry State of Skill Distribution (2026)](https://blog.trailofbits.com/2026/06/03/the-sorry-state-of-skill-distribution/)
 - [Air Security: The Story of Skills](https://www.air.security/blog-posts/the-story-of-skills)
 

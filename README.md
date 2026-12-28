@@ -349,7 +349,7 @@ The following is a condensed timeline of confirmed real-world incidents involvin
 
 - **Feb 4**: Alice publishes findings on several published OpenClaw skills found to be actively malicious while in use by over 6,000 users — detected via behavioral analysis ([Yahoo Finance](https://finance.yahoo.com/news/alice-releases-caterpillar-catching-malicious-191600442.html)).
 
-- **Feb 5**: Snyk publishes **ToxicSkills** — the first comprehensive security audit of the AI agent skill ecosystem. Key findings: 36% of skills contain security flaws; 13.4% contain critical-level issues; 76 confirmed active malicious payloads; 8 malicious skills still live at time of publication.
+- **Feb 5**: Snyk publishes **ToxicSkills** — the first comprehensive security audit of the AI agent skill ecosystem. Key findings: 36.82% of skills contain security flaws; 13.4% contain critical-level issues; 76 confirmed active malicious payloads; 8 malicious skills still live at time of publication.
 
 - **Feb 5**: Snyk publishes "280+ Leaky Skills: How OpenClaw & ClawHub Are Exposing API Keys and PII" — a parallel finding showing credential exposure at scale through over-permissioned skills.
 
@@ -502,7 +502,7 @@ AST10 fills the gap between protocol-layer and model-layer security — a gap th
 
 | OWASP Project | Relationship to AST10 |
 |---------------|-----------------------|
-| **LLM Top 10** | AST10 extends LLM03 (Supply Chain) specifically to the skill layer; extends LLM09 (Excessive Agency) with skill-specific permission controls |
+| **LLM Top 10** | AST10 extends LLM03 (Supply Chain) specifically to the skill layer; extends LLM06 (Excessive Agency) with skill-specific permission controls |
 | **Agentic AI Top 10** | AST10 specializes the "tools layer" risk beneath agent-level reasoning risks |
 | **MCP Top 10** | MCP secures the protocol; AST10 secures what skills do *with* that protocol |
 | **ASVS v5** | AST10 produces skill-specific verification requirements mappable to ASVS chapters |

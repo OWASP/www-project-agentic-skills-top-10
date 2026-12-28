@@ -53,8 +53,8 @@ Locally-bound agent WebSocket is reachable from any browser tab; malicious site 
 
 ## OWASP Mapping
 
-- **LLM08** (Excessive Agency)
-- **CWE-653** (Insufficient Compartmentalization)
+- **LLM06** (Excessive Agency)
+- **CWE-653** (Improper Isolation or Compartmentalization)
 - **ASVS V12** (File/Resource)
 
 ## MAESTRO Framework Mapping

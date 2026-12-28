@@ -55,7 +55,7 @@ Skill directory is writable; attacker modifies `SKILL.md` mid-session; agent pic
 ## OWASP Mapping
 
 - **LLM03** (Supply Chain)
-- **CWE-1329** (Reliance on Component Without Verification)
+- **CWE-494** (Download of Code Without Integrity Check)
 - **ASVS V14.2** (Dependency)
 
 ## MAESTRO Framework Mapping
