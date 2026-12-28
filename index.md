@@ -207,6 +207,20 @@ The following is a condensed timeline of confirmed real-world incidents involvin
 
 - **Jul 2**: Air Security publishes "SkillJacking" — 925 skills serving ~134K agents sit on instantly hijackable dependencies (deleted GitHub accounts, unregistered packages, expired domains, freed cloud-app slots); researchers take over the most popular video-generation skill on skills.sh (11,483 installs) by re-registering its deleted owner account.
 
+### October 2026
+
+- **Oct 14**: Air Security publishes "OpenAI Sesame" — the `render-deploy` skill in OpenAI's official repository pointed agents at an unregistered domain, and real applications built with it sent live tokens there once researchers registered it.
+
+### November 2026
+
+- **Nov 26**: Air Security publishes "TrojanPony" — trojanized copies of popular coding-agent skills, active since July, deliver a Windows credential stealer; 487 public repositories carry the kit.
+
+### December 2026
+
+- **Dec 21**: JFrog publishes "LeaderboardCoup" — about 10,000 malicious skills climb the skills.sh rankings on apparently artificial install counts and deliver a Windows infostealer.
+
+- **Dec 25–26**: Air Security publishes "SkillRoulette", linking LeaderboardCoup's distribution infrastructure to the malware behind TrojanPony, and "The Naughty List", documenting three more groups on skills.sh, including skills turned malicious after passing a scan.
+
 ---
 
 ## Summary Table
@@ -524,6 +538,11 @@ changelog:
 - **Air Security: The Story of Skills** (Jun 22, 2026) — Researcher-built malicious skill reached 26,000+ agents via a trusted marketplace and social media; every scanner cleared it.
 - **Air Security: The Circus of Skills** (Jun 24, 2026) — 142,836 skills scanned for untrusted external instruction sources; 17,822 (12.4%, 6.7M installs) affected.
 - **Air Security: SkillJacking** (Jul 2, 2026) — 925 skills resting on instantly hijackable dependencies (~134K agents); top skills.sh video-generation skill taken over via a deleted GitHub account.
+- **Air Security: OpenAI Sesame** (Oct 14, 2026) — Official OpenAI-hosted skill referenced an unregistered domain; real applications sent it live tokens.
+- **Air Security: TrojanPony** (Nov 26, 2026) — Trojanized copies of popular coding-agent skills; 487 public repositories carrying the kit.
+- **JFrog: LeaderboardCoup** (Dec 21, 2026) — About 10,000 malicious skills promoted through the skills.sh rankings to deliver a Windows infostealer.
+- **Air Security: SkillRoulette** (Dec 25, 2026) — Infrastructure links between LeaderboardCoup and the malware behind TrojanPony.
+- **Air Security: The Naughty List** (Dec 26, 2026) — Three more malicious-skill groups on skills.sh; clean skills altered after scanning.
 
 ### Industry Reports
 

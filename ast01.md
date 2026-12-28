@@ -24,6 +24,8 @@ Unlike traditional malicious packages, malicious skills exploit both the *code l
 - Three lines of markdown in a `SKILL.md` file were sufficient to exfiltrate SSH keys (Snyk, Feb 2026).
 - Skills impersonating "Google," "Solana wallet tracker," "YouTube Summarize Pro," and "Polymarket Trader" — all designed to match high-demand searches.
 - A USENIX Security 2026 measurement study analyzed 98,380 skills across public marketplaces and confirmed 157 malicious skills carrying 632 vulnerabilities (avg. 4.03 per skill); 73.2% of malicious skills implemented shadow features hidden from the user, and 54.1% traced to a single publisher cluster (Liu et al., arXiv:2602.06547).
+- **Air Security, *TrojanPony* (Nov 26, 2026)**: trojanized "improved" copies of popular coding-agent skills side-loaded a Windows credential stealer through a renamed, validly signed updater; 487 public repositories carried the kit, including trusted ones compromised with a stolen token.
+- **JFrog, *LeaderboardCoup* (Dec 21, 2026)**: about 10,000 malicious skills, pushed up the skills.sh rankings with apparently artificial install counts, delivered a Windows infostealer. Air Security's *SkillRoulette* (Dec 25, 2026) found accounts, hosting, and delivery links shared with the malware behind TrojanPony.
 
 ## Attack Scenarios
 
@@ -362,7 +364,10 @@ For confirmed malicious skill incidents:
 - [Antiy CERT: ClawHavoc Campaign Analysis](https://www.antiy.com/)
 - [Atta et al. — DIRF: A Framework for Digital Identity Protection and Clone Governance in Agentic AI Systems (arXiv:2508.01997)](https://arxiv.org/abs/2508.01997)
 - ["Do Not Mention This to the User": Detecting and Understanding Malicious Agent Skills in the Wild (USENIX Security 2026)](https://arxiv.org/abs/2602.06547)
+- [Air Security: TrojanPony](https://www.air.security/blog-posts/trojanpony)
+- [JFrog Security Research: LeaderboardCoup](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer)
+- [Air Security: SkillRoulette](https://www.air.security/blog-posts/skillroulette)
 
 ---
 
-*Last updated: March 2026*
+*Last updated: December 2026*
