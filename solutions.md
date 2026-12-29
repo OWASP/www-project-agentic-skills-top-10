@@ -12,6 +12,7 @@ Submit a PR adding your tool using the template at the bottom of this page. All 
 | Tool                                                                               | License | AST Risks Addressed                             | Language |
 | ---------------------------------------------------------------------------------- | ------- | ----------------------------------------------- | -------- |
 | [AgentMint](https://github.com/aniketh-maddipati/agentmint-python)| MIT     | AST01, AST02, AST03, AST04, AST07, AST08, AST09 | Python   |
+| [Lelu](https://github.com/Lelu-ai/lelu)| MIT     | AST03, AST09                                    | Go, TypeScript, Python |
 | [Nobulex](https://github.com/arian-gogani/nobulex)| MIT     | AST03, AST04, AST07, AST09                       | Python, TypeScript |
 | [SkilLock](https://github.com/skills-lock/skil-lock)| Apache-2.0 | AST03, AST04, AST07, AST08, AST09, AST10 | Go   |
 | [SkillSpector](https://github.com/NVIDIA/SkillSpector)| Apache-2.0 | AST01, AST02, AST03, AST04, AST08, AST09, AST10 | Python   |
@@ -59,6 +60,49 @@ Submit a PR adding your tool using the template at the bottom of this page. All 
 ### Framework Integration
 
 Integrates via hooks with CrewAI, OpenAI Agents SDK, Google ADK, and MCP. Typical integration requires approximately 20 lines of code per framework.
+
+---
+
+## Lelu
+
+**Description:** Authorization engine for AI agent tool calls. It checks each call against a policy and returns allow, deny, human review, or a redirect to another tool. It is used through a hook for Claude Code and Codex CLI, a proxy in front of MCP servers, or SDKs. A separate OpenClaw plugin applies a built-in rule set.
+
+**License:** MIT  
+**Repository:** [https://github.com/Lelu-ai/lelu](https://github.com/Lelu-ai/lelu)  
+**Install:** `npx -y lelu-mcp setup` (Claude Code and Codex CLI hook), `npx -y lelu-mcp proxy -- <server command>` (MCP proxy) or `openclaw plugins install lelu-openclaw` (OpenClaw)  
+**Dependencies:** 3 direct npm dependencies for `lelu-mcp` (@modelcontextprotocol/sdk, undici, zod). It downloads a prebuilt Go binary from the project's GitHub releases and verifies its checksum. Node.js 20 or later.
+
+### AST Risks Addressed
+
+**AST03 — Over-Privileged Skills:** Applies a policy at runtime to the tool calls an agent makes, whichever skill or instruction caused them. The hook asks before reading credential files, fetching from hosts that are not on an allowlist, or running commands that cannot be undone, and denies recursive deletes of protected paths. After a sensitive read, later egress in the same session goes to review. In the engine and proxy, rules can match a call's arguments, and a human approval is bound to the exact call and used once.
+
+**AST09 — No Governance:** The engine writes each decision to a signed, hash-chained audit log that can be verified offline with `lelu-cli audit verify`. Reviews can require named reviewers or a quorum. Agents can be registered, suspended and revoked, and unregistered agents that call the engine are flagged.
+
+### Risks Not Addressed
+
+**AST01 — Malicious Skills:** Partial. It can block or hold an action that a malicious skill causes. It does not scan, classify or vet skills.  
+**AST02 — Supply Chain Compromise:** Not addressed. It does not verify the provenance of skills or their dependencies.  
+**AST04 — Insecure Metadata:** Not addressed. It does not read skill manifests or frontmatter.  
+**AST05 — Untrusted External Instructions:** Partial. The MCP proxy scans tool output for injected instructions and marks it as untrusted. Content an agent fetches by other means is not scanned.  
+**AST06 — Weak Isolation:** Not addressed. It is not a sandbox or container.  
+**AST07 — Update Drift:** Not addressed for skills. It pins MCP tool definitions and holds changed ones for review, but does not pin or re-verify skill versions.  
+**AST08 — Poor Scanning:** Not addressed. It is not a skill scanner.  
+**AST10 — Cross-Platform Reuse:** Not addressed. It does not define or validate a skill format.
+
+### Known Limitations
+
+- Policy applies to agents and tool calls, not to individual skills. It does not know which skill caused a call, and it keeps no inventory of installed skills.
+- It only sees calls routed through the hook, the proxy or an SDK. An SDK or REST client can ignore the decision.
+- The hook starts in shadow mode, which records and does not block, until the user turns enforcement on.
+- The hook makes its decisions locally, without the engine. Its ledger is not signed, and it allows MCP tool calls except after a sensitive read; the proxy covers those.
+- The OpenClaw plugin matches known dangerous patterns, so a command written to avoid them can get through. It does not connect to the engine and has no signed audit log.
+- The hook's shell analysis does not see inside script files or code in other languages, such as `python -c`.
+- The built-in injection scan uses phrases and heuristics, and can be evaded by paraphrasing.
+- The engine runs as a single process, without high availability.
+
+### Framework Integration
+
+Hook for Claude Code and Codex CLI on Linux and macOS. Codex hooks cannot ask the user, so calls that would need approval are blocked there. The OpenClaw plugin runs before each tool call and blocks it or asks for approval in chat. The MCP proxy runs in front of local (stdio) or remote (HTTP) MCP servers. TypeScript, Python and Go SDKs, with examples for LangChain, CrewAI, Semantic Kernel, Strands Agents and Amazon Bedrock. A hosted version of the engine is also available.
 
 ---
 
