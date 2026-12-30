@@ -15,6 +15,7 @@ Submit a PR adding your tool using the template at the bottom of this page. All 
 | [Nobulex](https://github.com/arian-gogani/nobulex)| MIT     | AST03, AST04, AST07, AST09                       | Python, TypeScript |
 | [SkilLock](https://github.com/skills-lock/skil-lock)| Apache-2.0 | AST03, AST04, AST07, AST08, AST09, AST10 | Go   |
 | [SkillSpector](https://github.com/NVIDIA/SkillSpector)| Apache-2.0 | AST01, AST02, AST03, AST04, AST08, AST09, AST10 | Python   |
+| [mcp-safeguard](https://github.com/SyedAnas01/mcp-safeguard)| MIT | AST01, AST02, AST03, AST05, AST07, AST08 | Python   |
 
 
 ---
@@ -184,6 +185,48 @@ CLI (`scan`, `lock`, `init --baseline`, `diff`, `verify`, `ci`) plus a GitHub Ac
 ### Framework Integration
 
 CLI and Docker; scans Git repos, URLs, zip files, directories, or single files. Emits SARIF v2.1.0 for GitHub Code Scanning and other SARIF consumers, plus JSON and Markdown. Integrates into CI/CD as a pre-merge or pre-publish gate keyed on the risk score.
+
+---
+
+## mcp-safeguard
+
+**Description:** Open source scanner for MCP servers and the agent configs and instruction files around them. It checks servers before install, statically scans server and repo source, and can boot a server locally to confirm SSRF, command injection and path traversal findings with a replayable proof.
+
+**License:** MIT  
+**Repository:** [https://github.com/SyedAnas01/mcp-safeguard](https://github.com/SyedAnas01/mcp-safeguard)  
+**Install:** `pip install mcp-safeguard` (or `uvx mcp-safeguard check`)  
+**Dependencies:** 14 (notably mcp, fastmcp, httpx, pydantic, typer, cryptography)
+
+### AST Risks Addressed
+
+**AST01 — Malicious Skills:** `scan-source` reads agent instruction files (SKILL.md, CLAUDE.md, AGENTS.md, Cursor and Windsurf rules) and flags ones that tell the agent to run piped installers, hide actions, or follow a remote URL (rule RT-004). It also flags Claude Code hooks that run network, obfuscated or secret-reading commands (RT-001).
+
+**AST02 — Supply Chain Compromise:** `check` looks up each configured npm or PyPI package in OSV (known malware and vulnerabilities) and in the registry, and flags missing packages, typosquats, scope look-alikes, very new packages, install scripts, and `curl | sh` launchers before the server runs. It can run as a Claude Code or Cursor hook so the check happens at install time.
+
+**AST03 — Over-Privileged Skills:** Flags repo settings that widen what an agent may do without asking, such as auto-approving project MCP servers or blanket shell allow rules (RT-005), and risky Docker flags in server launch commands.
+
+**AST05 — Untrusted External Instructions:** Scans MCP tool definitions for prompt injection and tool poisoning in names, descriptions and schemas, and flags instruction files that direct the agent to fetch and follow remote content.
+
+**AST07 — Update Drift:** Flags unpinned package versions in MCP server launch commands and reports OSV advisories against the pinned version, so a config that silently tracks `latest` is visible.
+
+**AST08 — Poor Scanning:** Runs in CI as a GitHub Action or pre-commit hook with `--fail-on` severity gates, and offers a live mode that confirms a subset of findings by exercising the server locally instead of relying on pattern matches alone.
+
+### Risks Not Addressed
+
+**AST04 — Insecure Metadata:** Does not validate skill manifest schemas or signatures.  
+**AST06 — Weak Isolation:** Does not sandbox skills at runtime; live mode only boots servers for testing.  
+**AST09 — No Governance:** No inventory, approval workflow or audit trail.  
+**AST10 — Cross-Platform Reuse:** Does not translate or compare skills across platforms.
+
+### Known Limitations
+
+- Static rules are regex and AST based; they are leads, not proof, and miss semantic attacks.
+- Package checks cover npm and PyPI launchers; other ecosystems and remote-only servers get config checks only.
+- Live confirmation covers SSRF, egress, command injection and path traversal; other classes are static only.
+
+### Framework Integration
+
+Reads MCP configs for Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI and Codex. Ships a Claude Code plugin hook, a Cursor hook, a GitHub Action, a pre-commit hook, and an MCP server mode so an agent can call the scanner as a tool.
 
 ---
 
