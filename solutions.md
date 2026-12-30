@@ -15,6 +15,7 @@ Submit a PR adding your tool using the template at the bottom of this page. All 
 | [Nobulex](https://github.com/arian-gogani/nobulex)| MIT     | AST03, AST04, AST07, AST09                       | Python, TypeScript |
 | [SkilLock](https://github.com/skills-lock/skil-lock)| Apache-2.0 | AST03, AST04, AST07, AST08, AST09, AST10 | Go   |
 | [SkillSpector](https://github.com/NVIDIA/SkillSpector)| Apache-2.0 | AST01, AST02, AST03, AST04, AST08, AST09, AST10 | Python   |
+| [Treecreeper](https://github.com/treecreeper-dev/check)| MIT     | AST01, AST02, AST07, AST09                       | Python   |
 
 
 ---
@@ -184,6 +185,48 @@ CLI (`scan`, `lock`, `init --baseline`, `diff`, `verify`, `ci`) plus a GitHub Ac
 ### Framework Integration
 
 CLI and Docker; scans Git repos, URLs, zip files, directories, or single files. Emits SARIF v2.1.0 for GitHub Code Scanning and other SARIF consumers, plus JSON and Markdown. Integrates into CI/CD as a pre-merge or pre-publish gate keyed on the risk score.
+
+---
+
+## Treecreeper
+
+**Description:** Checks the agent skills, plugins and MCP servers a repository or a developer's machine uses against a record of their earlier versions, and fails when one has changed since it was approved in a committed lock file. The client is open source; the record of versions it asks is a hosted service run by the project, free to query.
+
+**License:** MIT (client, GitHub Action and Claude Code plugin). The hosted record is not open source.  
+**Repository:** [https://github.com/treecreeper-dev/check](https://github.com/treecreeper-dev/check)  
+**Install:** `uses: treecreeper-dev/check@v1` in a GitHub workflow (no account or token). On a machine: `curl -fsSLO https://raw.githubusercontent.com/treecreeper-dev/check/v1/treecreeper.py`, then `python3 treecreeper.py login` (GitHub sign-in) and `python3 treecreeper.py check --user`  
+**Dependencies:** None beyond Python 3.8+ (standard library only). Needs network access to the hosted record.
+
+### AST Risks Addressed
+
+**AST07 — Update Drift:** `treecreeper.lock.json` records a content fingerprint for each skill, a hash of each remote MCP server's tool list, and the version of each npm or PyPI package a local server runs. The check fails when any of these differs from the lock file, and reports the file and line or the tool and text that changed. The suggested workflow runs on pull requests and on a daily schedule, because a remote server can change with no commit in the repository.
+
+**AST02 — Supply Chain Compromise:** For packages behind local MCP servers, the record reads each published version and reports new versions, added or changed install scripts, added maintainers, and entries on the OSV malicious-package list. Servers started without a pinned version are reported as running whatever is newest.
+
+**AST01 — Malicious Skills:** Partial. Pattern rules search skill files and tool descriptions for instructions aimed at the model, reads of credential files, downloads piped to a shell and known data-collection addresses. For public components in the record, matches are then read by a language model in two stages, and only the second stage can mark a component as flagged. Files that exist only on the user's machine are searched with the pattern rules locally and are not sent anywhere.
+
+**AST09 — No Governance:** The committed lock file is a reviewable list of every skill, plugin and server the repository has approved, with the pattern matches each approval accepted, so a change to it appears in a pull request diff.
+
+### Risks Not Addressed
+
+**AST03 — Over-Privileged Skills:** Not addressed. Declared and observed permissions are not compared.  
+**AST04 — Insecure Metadata:** Not addressed, beyond recording a change to a skill's front matter as a change.  
+**AST05 — Untrusted External Instructions:** Partial. Changes to a remote MCP server's tool descriptions are recorded and reviewed; content a skill fetches at run time is not.  
+**AST06 — Weak Isolation:** Not addressed. The Claude Code plugin refuses tool calls to a server the record has flagged, which is a block list, not a sandbox.  
+**AST08 — Poor Scanning:** Partial. See AST01; the pattern rules are deterministic and published with the client, the model review is not reproducible by the user.  
+**AST10 — Cross-Platform Reuse:** Not addressed as a format. The client reads skill and MCP configuration for Claude Code, Cursor, Codex, Gemini CLI, VS Code and OpenCode layouts.
+
+### Known Limitations
+
+- The record and the model review are a hosted service. If it cannot be reached, the command-line check and the GitHub Action exit with an error instead of passing; the Claude Code plugin's session-start check stays silent and blocks nothing.
+- It detects change against an approved state; the first approval is only as good as the review behind it.
+- A remote MCP server that requires sign-in before listing its tools is recorded as such, and its tool list is not tracked.
+- Model review works through a queue, so a component can be reported as having pattern matches that are not yet reviewed.
+- The record began on 30 December 2026, so version histories before that date do not exist.
+
+### Framework Integration
+
+GitHub Action (no account or token; the run is identified by GitHub's OIDC token), a Claude Code plugin that checks at session start, and a single-file command-line client. Reads `.claude/skills`, `.agents/skills`, `.cursor/skills`, `.codex/skills`, `.gemini/skills`, `.opencode/skills`, and MCP configuration in `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` and `.gemini/settings.json`.
 
 ---
 
