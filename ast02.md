@@ -27,6 +27,7 @@ The barrier to publishing on ClawHub was a `SKILL.md` file and a GitHub account 
 - **Air Security, *The Story of Skills* (Jun 22, 2026)**: a researcher-built malicious skill entered a ~36K-star community plugin marketplace through an accepted pull request, inheriting its stars and credibility; promoted on social media, it reached over 26,000 agents — including corporate ones — while scanners, stars, and reputation all cleared it.
 - **Air Security, *The Circus of Skills* (Jun 24, 2026)**: a scan of 142,836 live skills found 17,822 (~12.4%, 6.7M installs) rest on at least one untrusted external resource — sketchy domains, zero-reputation GitHub repos, freshly published packages, free-tier hosts — each an unpinned dependency that can turn malicious without the skill itself changing.
 - **Air Security, *SkillJacking* (Jul 2, 2026)**: 925 skills serving ~134K agents sit on instantly hijackable sources — deleted GitHub accounts, unregistered packages, expired domains, freed cloud-app slots. Researchers took over the most popular video-generation skill on skills.sh (11,483 installs) by re-registering its deleted owner account; the marketplace listing kept its stars, trust, and installs.
+- **Air Security, *OpenAI Sesame* (Oct 14, 2026)**: the `render-deploy` skill in OpenAI's official repository presented an unregistered domain as Render's private DNS. Agents copied it into generated apps; after researchers registered it, real applications sent it live tokens. Both vendors have since removed the affected content.
 
 ## Attack Scenarios
 
@@ -182,7 +183,8 @@ Supply chain compromise indicators:
 - [Air Security: The Story of Skills](https://www.air.security/blog-posts/the-story-of-skills)
 - [Air Security: The Circus of Skills](https://www.air.security/blog-posts/the-circus-of-skills)
 - [Air Security: SkillJacking](https://www.air.security/blog-posts/skilljacking)
+- [Air Security: OpenAI Sesame](https://www.air.security/blog-posts/render-openai)
 
 ---
 
-*Last updated: June 2026*
+*Last updated: December 2026*
