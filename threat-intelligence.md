@@ -416,8 +416,7 @@ function updateActors(data) {
 ### Real-Time Alerts
 Subscribe to our threat intelligence feeds for real-time updates:
 
-- **RSS Feed**: [threat-intelligence.xml](threat-intelligence.xml)
-- **API Endpoint**: `https://api.owasp.org/ast10/threats`
+- **RSS Feed and API Endpoint**: planned, not yet available
 - **Email Alerts**: Subscribe via [GitHub Issues](https://github.com/OWASP/www-project-agentic-skills-top-10/issues)
 
 ### Monitoring Tools
