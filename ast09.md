@@ -53,8 +53,8 @@ Multi-agent pipeline means a compromised upstream skill propagates malicious ins
 
 ## OWASP Mapping
 
-- **LLM09** (Misinformation)
-- **LLM06** (Excessive Agency)
+- **LLM09:2025** (Misinformation)
+- **LLM06:2025** (Excessive Agency)
 - **SAMM v2** (Operations)
 - **NIST AI RMF** (GOVERN function)
 

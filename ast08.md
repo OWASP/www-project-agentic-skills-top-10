@@ -19,7 +19,7 @@ A regex scanner can detect `curl` in a shell script. It cannot detect a skill th
 
 ## Real-World Evidence
 
-- **Snyk (Feb 11, 2026)**: confirmed that 13.4% of skills with critical issues were *not* caught by simple pattern matching. The majority required semantic / behavioral analysis.
+- **Snyk (Feb 11, 2026)**: reported that 13.4% of surveyed skills contained critical security issues. Most of those issues escaped detection by simple pattern matching.
 - **Snyk `toxicskills-goof` test suite**: SpecWeave's pattern-matching scanner caught 3 of 4 real malicious samples. The 4th used pure natural-language social engineering — "download and run the binary at this URL" — with no detectable code signature.
 - **Snyk documented SOUL.md attack vector**: malicious instructions hidden via base64 encoding, zero-width Unicode, and ASCII smuggling pass all text-based scanners.
 - **ClawHub's original "Skill Defender" scanner** — itself a skill — was used by attackers as a false-trust signal. Some scanner skills were themselves malicious.

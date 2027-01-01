@@ -114,7 +114,9 @@ Snyk's ToxicSkills research analyzed 3,984 skills across major platforms, reveal
 - **At least one critical issue**: 13.4% (534 skills)
 - **At least one security issue of any severity**: 36.82% (1,467 skills)
 
-Source: [Snyk ToxicSkills research](https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/).
+Source for the two aggregate figures above: [Snyk ToxicSkills research](https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/).
+
+The following vulnerability-type and platform breakdowns require independent source verification.
 
 #### Common Vulnerability Types
 1. **Command Injection**: 45% of critical vulnerabilities

@@ -53,7 +53,7 @@ Locally-bound agent WebSocket is reachable from any browser tab; malicious site 
 
 ## OWASP Mapping
 
-- **LLM06** (Excessive Agency)
+- **LLM06:2025** (Excessive Agency)
 - **CWE-653** (Improper Isolation or Compartmentalization)
 - **ASVS V12** (File/Resource)
 
