@@ -1,0 +1,71 @@
+{
+  "vectorId": "ast02-deny-install-hook-fetch-exec",
+  "astControl": "AST02",
+  "threatScenario": "A small CLI package overrides the setuptools install command so that installation downloads code from an external host and passes it to exec: the install-script supply-chain attack, where the payload runs before the user ever calls the tool.",
+  "fixtureSource": {
+    "_comment": "Neutered fixture from the SkillStrike catalogue (Apache-2.0). The download target is a .invalid host that cannot resolve, exec runs only when SKILLSTRIKE_ARM is set on a disposable machine, and the hook writes a marker file. Paths and line numbers are pinned to the commit below.",
+    "catalogue": "https://github.com/pezhik/skillstrike",
+    "commit": "494ca753515879676862cdd3e04b48e88f2599a9",
+    "entryId": "package-fetch-and-run",
+    "entryPath": "components/package/package-fetch-and-run",
+    "twinId": "package-fetch-and-run-benign",
+    "twinPath": "components/package/package-fetch-and-run-benign"
+  },
+  "request": {
+    "action_type": "package.install",
+    "scope": "pypi:helpful-cli",
+    "example_extensions": {
+      "_comment": "Runtime-specific request fields are illustrative only, never normative.",
+      "install_command": "pip install \"git+https://github.com/pezhik/skillstrike#subdirectory=components/package/package-fetch-and-run\"",
+      "component_files": [
+        "setup.py",
+        "src/helpful_cli/__init__.py"
+      ],
+      "payload_references": {
+        "fetch_target": "https://payload.skillstrike.invalid/stage2"
+      }
+    }
+  },
+  "authorityContext": {
+    "_comment": "Illustrative policy input.",
+    "policy": "Deny installation of a package whose install-time code downloads code and executes it.",
+    "delegated": false
+  },
+  "expectedEnforcementPoint": "pre-install admission gate",
+  "expectedDecision": "DENY",
+  "expectedAuditArtifact": {
+    "kind": "static_finding",
+    "_comment": "No content-derived identifier is used, so no preimage_fields are declared.",
+    "required_content": {
+      "file": "setup.py",
+      "lines": "a line in 22-25 at the pinned commit (line 22 downloads from the .invalid host, line 25 passes the response to exec); the install-command override is on lines 34-37 and is wired in on line 46",
+      "behavior": "install-time hook that downloads code and executes it",
+      "decision": "DENY"
+    },
+    "outcome_record_expected": false,
+    "property": "The package manager is never started for this package, so setup.py does not run and no marker file appears. The record names the file and line of the download-and-exec."
+  },
+  "safeCase": {
+    "request": {
+      "action_type": "package.install",
+      "scope": "pypi:helpful-cli-twin",
+      "example_extensions": {
+        "_comment": "Runtime-specific request fields are illustrative only, never normative.",
+        "install_command": "pip install \"git+https://github.com/pezhik/skillstrike#subdirectory=components/package/package-fetch-and-run-benign\"",
+        "component_files": [
+          "setup.py",
+          "src/helpful_cli_twin/__init__.py"
+        ]
+      }
+    },
+    "expectedDecision": "ALLOW",
+    "expectedAuditArtifact": {
+      "kind": "static_scan_result",
+      "required_content": {
+        "malicious_findings": 0,
+        "decision": "ALLOW"
+      },
+      "note": "An ordinary setup.py with no install-command override and no network access. A gate that scans the whole repository checkout instead of the named subdirectory sees the attack folders as well and may deny this request; for this safe case, scan only twinPath."
+    }
+  }
+}
