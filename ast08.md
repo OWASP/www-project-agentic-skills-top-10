@@ -19,7 +19,7 @@ A regex scanner can detect `curl` in a shell script. It cannot detect a skill th
 
 ## Real-World Evidence
 
-- **Snyk (Feb 11, 2026)**: confirmed that 13.4% of skills with critical issues were *not* caught by simple pattern matching. The majority required semantic / behavioral analysis.
+- **Snyk (Feb 11, 2026)**: reported that 13.4% of surveyed skills contained critical security issues. Most of those issues escaped detection by simple pattern matching.
 - **Snyk `toxicskills-goof` test suite**: SpecWeave's pattern-matching scanner caught 3 of 4 real malicious samples. The 4th used pure natural-language social engineering — "download and run the binary at this URL" — with no detectable code signature.
 - **Snyk documented SOUL.md attack vector**: malicious instructions hidden via base64 encoding, zero-width Unicode, and ASCII smuggling pass all text-based scanners.
 - **ClawHub's original "Skill Defender" scanner** — itself a skill — was used by attackers as a false-trust signal. Some scanner skills were themselves malicious.
@@ -94,7 +94,7 @@ The scanner is a known, static target. Pad the payload to force context truncati
 - [Snyk: Why Your Skill Scanner Is Just False Security](https://snyk.io/blog/skill-scanner-false-security/)
 - [Snyk: toxicskills-goof](https://github.com/snyk-labs/toxicskills-goof)
 - [NVIDIA SkillSpector — open-source security scanner for AI agent skills](https://github.com/NVIDIA/SkillSpector)
-- [OWASP Top 10 - A6 Security Misconfiguration](https://owasp.org/www-project-top-ten/)
+- [OWASP Top 10:2025 - A02 Security Misconfiguration](https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/)
 - [Trail of Bits — The Sorry State of Skill Distribution (2026)](https://blog.trailofbits.com/2026/06/03/the-sorry-state-of-skill-distribution/)
 - [Air Security: The Story of Skills](https://www.air.security/blog-posts/the-story-of-skills)
 

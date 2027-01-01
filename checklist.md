@@ -134,7 +134,7 @@ A practical checklist for evaluating AI agent skills against the [OWASP Agentic 
 | 8.6 | Are scan results from skill-based scanners treated as advisory only (not sole gate)? | No reliance on a single scanner — especially not a scanner that is itself a skill |
 | 8.7 | Has the skill been scanned by an agent-skill-aware scanner before installation? | Pre-install scan report (e.g., NVIDIA SkillSpector) with risk score below threshold; critical/high findings triaged and resolved |
 
-**Motivated by**: 13.4% of critical-severity skills not caught by pattern matching (Snyk). ClawHub's "Skill Defender" scanner — itself a skill — was used by attackers as a false-trust signal. Alice Caterpillar flagged several published skills as actively malicious that were in use by over 6,000 OpenClaw users at time of detection ([Yahoo Finance](https://finance.yahoo.com/news/alice-releases-caterpillar-catching-malicious-191600442.html)).
+**Motivated by**: Snyk reported critical security issues in 13.4% of surveyed skills. Most of those critical issues escaped detection by simple pattern matching. ClawHub's "Skill Defender" scanner — itself a skill — was used by attackers as a false-trust signal. Alice Caterpillar flagged several published skills as actively malicious that were in use by over 6,000 OpenClaw users at time of detection ([Yahoo Finance](https://finance.yahoo.com/news/alice-releases-caterpillar-catching-malicious-191600442.html)).
 
 ---
 

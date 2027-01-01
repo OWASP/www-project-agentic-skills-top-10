@@ -55,7 +55,7 @@ A skill receives external input — user data, retrieved memory, or another tool
 
 ## OWASP Mapping
 
-- **LLM09** (Misinformation / Excessive Agency)
+- **LLM06:2025** (Excessive Agency)
 - **LLM01** (Prompt Injection — logic-layer / instruction-hierarchy confusion)
 - **ASVS V4** (Access Control)
 - **CWE-250** (Execution with Unnecessary Privileges)
